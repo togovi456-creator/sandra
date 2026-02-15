@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour Sandra, mon évidence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --white: #ffffff;
+            --bg-dark: rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #000;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Système d'Album Background */
+        .bg-gallery {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .bg-image {
+            position: absolute;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out, transform 10s linear;
+            filter: brightness(0.6) contrast(1.1);
+        }
+
+        .bg-image.active {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* Overlay dégradé pour le texte */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 100%);
+            z-index: 0;
+        }
+
+        /* Sections de texte */
+        section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .reveal-text {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+
+        .reveal-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+
+        p {
+            font-size: 1.2rem;
+            font-weight: 200;
+            max-width: 300px;
+            line-height: 1.6;
+        }
+
+        /* Accordéon Final - Style Lettre Scellée */
+        .final-box {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 20px;
+        }
+
+        .letter-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--gold);
+            padding: 15px;
+            width: 100%;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            border-radius: 5px;
+        }
+
+        .letter-content {
+            max-height: 0;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.5);
+            transition: max-height 0.8s ease;
+            text-align: left;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .letter-content p {
+            padding: 20px;
+            font-size: 0.95rem;
+            max-width: 100%;
+            font-style: italic;
+        }
+
+        .letter-content.open {
+            max-height: 400px;
+        }
+
+        /* Indicateur de Scroll */
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            animation: bounce 2s infinite;
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* Audio bouton discret */
+        #music-btn {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 100;
+            background: transparent;
+            border: 1px solid var(--white);
+            color: white;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="music-btn" onclick="toggleMusic()">♫</button>
+    <audio id="bg-audio" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-tenderness.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="bg-gallery">
+        <div class="bg-image active" style="background-image: url('https://images.unsplash.com/photo-1516589174184-c68d8e53cefb?q=80&w=1440&h=2560&auto=format&fit=crop');"></div>
+        <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1529634597503-139d3726fed5?q=80&w=1440&h=2560&auto=format&fit=crop');"></div>
+        <div class="bg-image" style="background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=1440&h=2560&auto=format&fit=crop');"></div>
+    </div>
+    <div class="overlay"></div>
+
+    <section>
+        <div class="reveal-text">
+            <h1>Sandra</h1>
+            <p>Il y a des rencontres qui ne s'expliquent pas...</p>
+        </div>
+        <div class="scroll-hint">Fais défiler doucement ↓</div>
+    </section>
+
+    <section>
+        <div class="reveal-text">
+            <h1 style="font-size: 2.5rem;">Un regard</h1>
+            <p>Plus j'apprends à te connaître, plus je réalise à quel point tu es précieuse.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="reveal-text">
+            <h1 style="font-size: 2.5rem;">L'instant présent</h1>
+            <p>Chaque message de toi est une petite victoire sur ma journée.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="reveal-text">
+            <h1>Pour toi...</h1>
+            <div class="final-box">
+                <button class="letter-toggle" onclick="toggleLetter()">Ouvrir ma lettre ✉</button>
+                <div class="letter-content" id="letter">
+                    <p>
+                        Sandra, je ne voulais pas simplement t'envoyer un message banal. <br><br>
+                        Tu as cette étincelle qui me donne envie d'être la meilleure version de moi-même. En ce jour de Saint-Valentin, je voulais juste te dire que tu me plais énormément. <br><br>
+                        Si ce site t'a fait sourire, alors mon pari est gagné. On se voit quand ? ❤️
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Changement d'image au scroll
+        const sections = document.querySelectorAll('section');
+        const images = document.querySelectorAll('.bg-image');
+        
+        const observerOptions = { threshold: 0.6 };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    // Activer le texte
+                    entry.target.querySelector('.reveal-text').classList.add('visible');
+                    
+                    // Changer l'image de fond
+                    const index = Array.from(sections).indexOf(entry.target);
+                    images.forEach(img => img.classList.remove('active'));
+                    if(images[index]) images[index].classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        // Accordéon
+        function toggleLetter() {
+            document.getElementById('letter').classList.toggle('open');
+        }
+
+        // Musique
+        const audio = document.getElementById('bg-audio');
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                document.getElementById('music-btn').innerText = "⏸";
+            } else {
+                audio.pause();
+                document.getElementById('music-btn').innerText = "♫";
+            }
+        }
+    </script>
+</body>
+</html>
